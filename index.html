@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#101a20">
+<title>Snake Classic 1999</title>
+<style>
+:root{color-scheme:dark;--shell:#1c2930;--shell2:#26363e;--ink:#14251c;--lcd:#b7c99a;--lcd2:#a9bd88;--dark:#172a20;--accent:#e7edcf;--muted:#9aa8a1}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;background:#0c1318;color:#eef2e8;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;overscroll-behavior:none}
+body{display:flex;justify-content:center;align-items:center;padding:18px 14px max(18px,env(safe-area-inset-bottom));}
+.phone{width:min(100%,430px);background:linear-gradient(145deg,#2b3b43,#17242b 58%,#101b21);border:1px solid #52626a;border-radius:34px;padding:20px 18px 22px;box-shadow:0 24px 55px #0009,inset 0 1px #ffffff18;position:relative}
+.phone:before{content:"";position:absolute;top:9px;left:50%;transform:translateX(-50%);width:54px;height:4px;border-radius:8px;background:#080e12;box-shadow:0 1px 0 #ffffff19}
+.brand{display:flex;justify-content:space-between;align-items:center;margin:5px 3px 15px;color:#aab8b6;font-size:11px;letter-spacing:2px;font-weight:900}
+.brand strong{color:#e5e9d7;font-size:15px;letter-spacing:3px}
+.screen-frame{padding:10px;background:#0a1413;border-radius:13px;border:2px solid #52616a;box-shadow:inset 0 2px 12px #000b,0 1px #ffffff18}
+.screen{background:var(--lcd);color:var(--dark);border:2px solid #687b59;border-radius:4px;overflow:hidden;position:relative;box-shadow:inset 0 0 22px #50633a40}
+.hud{height:43px;display:flex;justify-content:space-between;align-items:center;padding:0 11px;border-bottom:2px solid #536747;font-weight:900;font-size:13px;letter-spacing:1px;background:#c3d3a6}
+.hud .score{font-size:17px}.hud small{font-size:9px;letter-spacing:1px;opacity:.75;display:block;margin-bottom:1px}
+.board-wrap{padding:8px;background:var(--lcd2);position:relative;touch-action:none}
+canvas{display:block;width:100%;height:auto;aspect-ratio:20/22;image-rendering:pixelated;background:var(--lcd);border:1px solid #687b59;touch-action:none}
+.overlay{position:absolute;inset:8px;display:flex;align-items:center;justify-content:center;text-align:center;pointer-events:none}
+.overlay-card{background:#bdcda0eF;border:2px solid #344c35;box-shadow:4px 4px 0 #3d553e80;padding:12px 15px;max-width:85%;color:#203324;text-transform:uppercase;font-weight:900;letter-spacing:1px;line-height:1.55;font-size:13px}
+.overlay-card span{display:block;font-size:10px;font-weight:700;letter-spacing:.5px;margin-top:5px;text-transform:none}
+.hidden{display:none!important}
+.status{padding:8px 10px 7px;display:flex;justify-content:space-between;font-size:9px;letter-spacing:1px;font-weight:900;border-top:2px solid #71835e;color:#334a34;background:#b5c694}
+.controls{margin:18px auto 0;display:grid;grid-template-columns:repeat(3,64px);grid-template-rows:repeat(2,54px);gap:8px;justify-content:center;align-items:center;touch-action:manipulation}
+.key{border:1px solid #53636a;background:linear-gradient(145deg,#354850,#1a292f);color:#edf0dc;border-radius:12px;box-shadow:0 4px 0 #0a1217, inset 0 1px #ffffff20;font:900 22px ui-monospace,monospace;display:grid;place-items:center;user-select:none;touch-action:manipulation}
+.key:active,.key.pressed{transform:translateY(3px);box-shadow:0 1px 0 #0a1217;background:#40565e}
+#up{grid-column:2;grid-row:1}#left{grid-column:1;grid-row:2}#down{grid-column:2;grid-row:2}#right{grid-column:3;grid-row:2}
+.actions{display:flex;gap:9px;margin:17px 2px 0}.action{flex:1;min-height:43px;border-radius:9px;border:1px solid #65767c;background:#263840;color:#ecf0df;font:800 11px ui-monospace,monospace;letter-spacing:1px;box-shadow:0 3px 0 #0b1419}.action.primary{background:#bdcc9e;color:#203324;border-color:#7e916b}.action:active{transform:translateY(2px);box-shadow:0 1px 0 #0b1419}
+.footer{display:flex;justify-content:center;gap:15px;margin-top:16px;color:#859692;font-size:9px;letter-spacing:1px}.footer b{color:#d9e1c7}
+@media(max-height:740px){body{align-items:flex-start;padding-top:10px}.phone{padding:17px 14px;border-radius:28px}.brand{margin-bottom:10px}.controls{margin-top:12px;grid-template-rows:repeat(2,46px)}.key{border-radius:10px}.actions{margin-top:12px}.footer{margin-top:11px}}
+@media(min-width:500px){body{padding-top:28px;padding-bottom:28px}}
+</style>
+</head>
+<body>
+<main class="phone" aria-label="Snake Classic">
+  <header class="brand"><strong>SNAKE</strong><span>CLASSIC · 1999</span></header>
+  <section class="screen-frame">
+    <div class="screen">
+      <div class="hud">
+        <div><small>SCORE</small><div class="score" id="score">000</div></div>
+        <div style="text-align:right"><small>BEST</small><div class="score" id="best">000</div></div>
+      </div>
+      <div class="board-wrap" id="boardWrap">
+        <canvas id="game" width="400" height="440" aria-label="Papan permainan ular"></canvas>
+        <div class="overlay" id="overlay"><div class="overlay-card" id="overlayText">SNAKE CLASSIC<span>Tekan MULAI untuk bermain</span></div></div>
+      </div>
+      <div class="status"><span id="stateLabel">READY</span><span>● LCD MODE</span></div>
+    </div>
+  </section>
+  <div class="controls" aria-label="Kontrol arah">
+    <button class="key" id="up" aria-label="Atas">▲</button>
+    <button class="key" id="left" aria-label="Kiri">◀</button>
+    <button class="key" id="down" aria-label="Bawah">▼</button>
+    <button class="key" id="right" aria-label="Kanan">▶</button>
+  </div>
+  <div class="actions">
+    <button class="action primary" id="startBtn">▶ MULAI</button>
+    <button class="action" id="pauseBtn">Ⅱ JEDA</button>
+    <button class="action" id="restartBtn">↻ ULANG</button>
+  </div>
+  <div class="footer"><span>ARAHKAN ULAR</span><b>•</b><span>MAKAN & HINDARI TABRAKAN</span></div>
+</main>
+<script>
+(() => {
+  'use strict';
+  const COLS=20, ROWS=22, CELL=20;
+  const canvas=document.getElementById('game');
+  const ctx=canvas.getContext('2d');
+  const scoreEl=document.getElementById('score');
+  const bestEl=document.getElementById('best');
+  const overlay=document.getElementById('overlay');
+  const overlayText=document.getElementById('overlayText');
+  const stateLabel=document.getElementById('stateLabel');
+  const startBtn=document.getElementById('startBtn');
+  const pauseBtn=document.getElementById('pauseBtn');
+  let snake, direction, nextDirection, food, score, best, state, timer=null;
+  let touchStart=null;
+
+  try { best=Number(localStorage.getItem('snakeClassicBest')||0); }
+  catch (_) { best=0; }
+  bestEl.textContent=String(best).padStart(3,'0');
+
+  function randFood(){
+    let p;
+    do { p={x:Math.floor(Math.random()*COLS),y:Math.floor(Math.random()*ROWS)}; }
+    while(snake.some(s=>s.x===p.x&&s.y===p.y));
+    return p;
+  }
+  function reset(){
+    snake=[{x:9,y:11},{x:8,y:11},{x:7,y:11}];
+    direction={x:1,y:0}; nextDirection={x:1,y:0};
+    score=0; food=randFood(); state='ready';
+    updateHud(); draw(); showOverlay('SNAKE CLASSIC','Tekan MULAI untuk bermain');
+    stateLabel.textContent='READY';
+    stopTimer();
+  }
+  function updateHud(){scoreEl.textContent=String(score).padStart(3,'0');bestEl.textContent=String(best).padStart(3,'0');}
+  function showOverlay(title,sub){overlayText.innerHTML=title+'<span>'+sub+'</span>';overlay.classList.remove('hidden');}
+  function hideOverlay(){overlay.classList.add('hidden');}
+  function stopTimer(){if(timer!==null){clearInterval(timer);timer=null;}}
+  function start(){
+    if(state==='gameover'){reset();}
+    if(state==='running')return;
+    state='running';stateLabel.textContent='PLAYING';startBtn.textContent='▶ MULAI';hideOverlay();
+    stopTimer();timer=setInterval(tick,Math.max(76,165-Math.floor(score/4)*7));
+  }
+  function pause(){
+    if(state==='running'){state='paused';stopTimer();stateLabel.textContent='PAUSED';showOverlay('JEDA','Tekan LANJUT untuk kembali bermain');startBtn.textContent='▶ LANJUT';}
+    else if(state==='paused'){startBtn.textContent='▶ LANJUT';start();}
+  }
+  function finish(){
+    state='gameover';stopTimer();stateLabel.textContent='GAME OVER';
+    if(score>best){best=score;try{localStorage.setItem('snakeClassicBest',String(best));}catch(_){} }
+    updateHud();showOverlay('GAME OVER','Skor: '+score+' · Tekan ULANG untuk coba lagi');startBtn.textContent='▶ MAIN LAGI';
+  }
+  function setDirection(x,y){
+    if(state==='gameover')return;
+    if(x===-direction.x&&y===-direction.y)return;
+    nextDirection={x,y};
+    if(state==='ready')start();
+  }
+  function tick(){
+    direction=nextDirection;
+    const head={x:snake[0].x+direction.x,y:snake[0].y+direction.y};
+    const ate=head.x===food.x&&head.y===food.y;
+    const body=ate?snake:snake.slice(0,-1);
+    if(head.x<0||head.x>=COLS||head.y<0||head.y>=ROWS||body.some(s=>s.x===head.x&&s.y===head.y)){finish();draw();return;}
+    snake.unshift(head);
+    if(ate){score+=10;food=randFood();updateHud();stopTimer();timer=setInterval(tick,Math.max(76,165-Math.floor(score/4)*7));}
+    else snake.pop();
+    draw();
+  }
+  function draw(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    ctx.fillStyle='#b7c99a';ctx.fillRect(0,0,400,440);
+    // Subtle LCD pixel grid
+    ctx.strokeStyle='rgba(42,67,42,.10)';ctx.lineWidth=1;
+    for(let x=0;x<=400;x+=CELL){ctx.beginPath();ctx.moveTo(x+.5,0);ctx.lineTo(x+.5,440);ctx.stroke();}
+    for(let y=0;y<=440;y+=CELL){ctx.beginPath();ctx.moveTo(0,y+.5);ctx.lineTo(400,y+.5);ctx.stroke();}
+    // Food: pixel apple
+    ctx.fillStyle='#344f32';ctx.fillRect(food.x*CELL+5,food.y*CELL+5,10,10);
+    ctx.fillStyle='#dce8be';ctx.fillRect(food.x*CELL+7,food.y*CELL+7,3,3);
+    // Snake blocks
+    snake.forEach((part,i)=>{
+      const px=part.x*CELL,py=part.y*CELL;
+      ctx.fillStyle=i===0?'#172d20':'#345238';
+      ctx.fillRect(px+1,py+1,CELL-2,CELL-2);
+      ctx.fillStyle=i===0?'#6f8755':'#718b58';
+      ctx.fillRect(px+4,py+4,CELL-8,3);
+      if(i===0){
+        ctx.fillStyle='#dce8bd';
+        if(direction.x!==0){ctx.fillRect(px+(direction.x>0?13:4),py+5,3,3);ctx.fillRect(px+(direction.x>0?13:4),py+12,3,3);}
+        else {ctx.fillRect(px+5,py+(direction.y>0?13:4),3,3);ctx.fillRect(px+12,py+(direction.y>0?13:4),3,3);}
+      }
+    });
+  }
+  document.getElementById('up').addEventListener('pointerdown',()=>setDirection(0,-1));
+  document.getElementById('down').addEventListener('pointerdown',()=>setDirection(0,1));
+  document.getElementById('left').addEventListener('pointerdown',()=>setDirection(-1,0));
+  document.getElementById('right').addEventListener('pointerdown',()=>setDirection(1,0));
+  startBtn.addEventListener('click',()=>{if(state==='paused')startBtn.textContent='▶ MULAI';start();});
+  pauseBtn.addEventListener('click',pause);
+  document.getElementById('restartBtn').addEventListener('click',()=>{reset();startBtn.textContent='▶ MULAI';});
+  document.addEventListener('keydown',e=>{
+    const map={ArrowUp:[0,-1],w:[0,-1],ArrowDown:[0,1],s:[0,1],ArrowLeft:[-1,0],a:[-1,0],ArrowRight:[1,0],d:[1,0]};
+    if(map[e.key]){e.preventDefault();setDirection(...map[e.key]);}
+    else if(e.code==='Space'){e.preventDefault();if(state==='running')pause();else start();}
+  });
+  canvas.addEventListener('pointerdown',e=>{touchStart={x:e.clientX,y:e.clientY};});
+  canvas.addEventListener('pointerup',e=>{
+    if(!touchStart)return;
+    const dx=e.clientX-touchStart.x,dy=e.clientY-touchStart.y;touchStart=null;
+    if(Math.max(Math.abs(dx),Math.abs(dy))<18){if(state==='ready'||state==='paused')start();return;}
+    if(Math.abs(dx)>Math.abs(dy))setDirection(dx>0?1:-1,0);else setDirection(0,dy>0?1:-1);
+  });
+  document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='running')pause();});
+  reset();
+})();
+</script>
+</body>
+</html>
